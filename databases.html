@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grazioso Salvare Database Layer | Charles Drew Givens ePortfolio</title>
+<meta name="description" content="Computer science capstone ePortfolio of Charles Drew Givens: software design, algorithms, and databases enhancements.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="index.html">Charles Drew Givens</a>
+    <nav aria-label="Main"><ul>
+<li><a href="index.html">Home</a></li>
+<li><a href="software-design.html">Software Design</a></li>
+<li><a href="algorithms.html">Algorithms</a></li>
+<li><a href="databases.html" aria-current="page">Databases</a></li>
+    </ul></nav>
+  </div>
+</header>
+<main id="main"><div class="wrap">
+
+<section class="hero">
+  <p class="eyebrow">Databases</p>
+  <h1>Grazioso Salvare Database Layer</h1>
+  <p class="lede">The data layer behind the rescue dashboard, rebuilt for least privilege access, fast indexed queries, geospatial search, and validated data.</p>
+  <ul class="meta"><li>CS 340</li><li>MongoDB</li><li>Aggregation</li><li>17 tests</li><li>Outcomes 1, 4, 5</li></ul>
+  <div class="buttons">
+    <a class="btn primary" href="https://github.com/CharlesG-SNHU/ePortfolio/tree/main/artifacts/grazioso-databases/enhanced">View enhanced code</a>
+    <a class="btn" href="https://github.com/CharlesG-SNHU/ePortfolio/tree/main/artifacts/grazioso-databases/original">View original code</a>
+    <a class="btn" href="narratives/Databases_Narrative.docx">Download narrative (Word)</a>
+  </div>
+</section>
+
+<h2>What changed</h2>
+<div class="table-wrap"><table><caption style="padding:.75rem .75rem .25rem">Original artifact compared with the enhanced version</caption><thead><tr><th scope="col">Original</th><th scope="col">Enhanced</th></tr></thead><tbody>
+<tr><td>Username and password typed into the notebook</td><td>Credentials from environment variables, kept out of logs</td></tr>
+<tr><td>Every account could read, change, or delete anything</td><td>dashboardReader and shelterAdmin roles with least privilege</td></tr>
+<tr><td>Empty filters could update or delete every record</td><td>Empty filters, replacement updates, and unknown operators rejected</td></tr>
+<tr><td>Whole collection loaded at startup</td><td>One page of results per search with a total count</td></tr>
+<tr><td>No indexes for rescue queries</td><td>Compound rescue index and a 2dsphere geospatial index</td></tr>
+<tr><td>Filtering and counting done in the browser</td><td>$geoNear and $facet aggregation in the database</td></tr>
+<tr><td>Rescue rules hardcoded in the notebook</td><td>Validated rescue_profiles collection</td></tr>
+<tr><td>Nothing checked new records</td><td>$jsonSchema validation with logged rejections</td></tr>
+<tr><td>Crashed if the database was down</td><td>Plain error message on the dashboard</td></tr>
+<tr><td>No tests</td><td>17 unit tests</td></tr>
+</tbody></table></div>
+<h2>Narrative</h2>
+<div class="narrative">
+<h3>Artifact Description</h3>
+<p>The artifact is the database layer of the Grazioso Salvare Animal Rescue Dashboard, which I built in CS 340 in March of 2026. The dashboard is a Python and Dash web application that reads Austin Animal Center outcome records from MongoDB and helps Grazioso Salvare find dogs that fit its water, mountain, and disaster rescue programs. The database layer is the animal_shelter.py module, which handles CRUD operations, along with the code in the dashboard notebook that connects to MongoDB and runs the rescue queries.</p>
+<h3>Justification for Inclusion</h3>
+<p>I chose this artifact because the original database layer worked but had the same weaknesses I see in a lot of early database code. The username and password were typed directly into the notebook. Every account could read, change, or delete any record. The dashboard pulled the entire collection into memory at the startup. No index supported the rescue queries; nothing checked that a new record was valid, and a call to delete or update with an empty filter would have affected every animal in the collection. Each of these problems has a well-known fix, which made the artifact a good way to show database design that goes past basic CRUD.</p>
+<p>The enhanced version shows several skills. A new configuration module reads credentials from environment variables or an ignored .env file and keeps passwords out of logs and error messages. A setup script creates two MongoDB roles following the principle of least privilege. The dashboardReader role can only read, and the shelterAdmin role can add, change, and remove animal records but cannot drop collections or manage users. The rebuilt module checks the connection and the user's roles at startup and refuses writes from a read only account before they reach the server. It also rejects empty filters, allows only the $set, $unset, and $inc update operators, and logs any write that fails schema validation.</p>
+<p>On the data side, the setup script converts each record's latitude and longitude into a GeoJSON point and adds a 2dsphere index so the database can search by distance. A compound index orders its fields by the equality, sort, range guideline from the MongoDB documentation, with the exact match fields first and the age range last. A $jsonSchema validator checks required fields, allowed values for animal type and sex, a non negative age, and valid coordinates. The rescue profiles moved out of the notebook and into their own validated collection. Each search now runs as one aggregation pipeline. $geoNear finds dogs near a chosen location and applies the profile filter, and $facet then returns one page of results, breed counts for every match, and the total count in a single trip to the server. The dashboard gained location and radius inputs, a distance column, a match count, and a plain error message when the database is unreachable. Seventeen unit tests cover the configuration, permission checks, write guards, pipeline structure, and search results.</p>
+<h3>Course Outcomes</h3>
+<p>In Module One I planned for this enhancement to meet outcomes 1, 4, and 5, and I met all three. For outcome 4, the enhancement uses industry standard MongoDB tools, including compound and geospatial indexes, an aggregation pipeline with $geoNear and $facet, and $jsonSchema validation, to make the dashboard faster and the data more reliable. For outcome 5, the work follows a security mindset. Credentials are out of the code, each account has only the privileges it needs, write requests are checked twice, once in Python and once by the database, and failures are logged without recording the contents of the documents. For outcome 1, storing the rescue profiles in the database lets Grazioso Salvare staff adjust breeds or age ranges without changing code, and the separate reader and admin roles let different people use the same system safely. The README, the setup script output, and the plain error messages also make the system easier for other team members to run. I have no changes to my outcome coverage plan. Outcome 2 will be covered by the professional self assessment and the finished ePortfolio.</p>
+<h3>Reflection on the Enhancement Process</h3>
+<p>The biggest lesson was that a secure database needs more than a password. In CS 340 I treated a successful login as the end of security. Working through roles showed me that the real question is what each account is allowed to do once it is in. Writing the role definitions forced me to list every action the dashboard actually needs, and the answer turned out to be only reading two collections. I also learned to check permissions in the application as well as the database, so the user gets a clear message instead of a raw server error.</p>
+<p>Indexes and aggregation also changed how I think about where work should happen. The original dashboard downloaded every record and let the browser filter them. Moving the filtering, distance math, and breed counting into the database means the dashboard only receives what it shows. Learning that $geoNear must be the first stage of a pipeline, and that GeoJSON stores longitude before latitude, took some reading of the MongoDB documentation and a test written specifically to catch a swapped coordinate.</p>
+<p>The main challenge was testing. The mock database library I used does not support $geoNear, roles, or schema validation. I solved this by testing the pipeline builder on its own and by writing a small TestClient that answers the connection and role commands. That approach let me test the permission logic without a live server, but it also means the geospatial search and the schema validator still need to be confirmed against a real MongoDB instance. A second challenge was existing records that might not pass the new schema. I set validation to moderate, so old records stay readable while all new and updated records are checked, and the setup script reports how many existing records fail so they can be cleaned up later.</p>
+</div>
+
+</div></main>
+<footer><div class="wrap">Charles Drew Givens | CS 499 Computer Science Capstone | Southern New Hampshire University | 2026</div></footer>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raspberry Pi Smart Thermostat | Charles Drew Givens ePortfolio</title>
+<meta name="description" content="Computer science capstone ePortfolio of Charles Drew Givens: software design, algorithms, and databases enhancements.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="index.html">Charles Drew Givens</a>
+    <nav aria-label="Main"><ul>
+<li><a href="index.html">Home</a></li>
+<li><a href="software-design.html" aria-current="page">Software Design</a></li>
+<li><a href="algorithms.html">Algorithms</a></li>
+<li><a href="databases.html">Databases</a></li>
+    </ul></nav>
+  </div>
+</header>
+<main id="main"><div class="wrap">
+
+<section class="hero">
+  <p class="eyebrow">Software Design and Engineering</p>
+  <h1>Raspberry Pi Smart Thermostat</h1>
+  <p class="lede">The CS 350 thermostat, rebuilt on the same Raspberry Pi and circuit as a modular, tested Python package with real thermostat features.</p>
+  <ul class="meta"><li>CS 350</li><li>Python</li><li>Raspberry Pi</li><li>18 tests</li><li>Outcomes 3, 4, 5</li></ul>
+  <div class="buttons">
+    <a class="btn primary" href="https://github.com/CharlesG-SNHU/ePortfolio/tree/main/artifacts/thermostat/enhanced">View enhanced code</a>
+    <a class="btn" href="https://github.com/CharlesG-SNHU/ePortfolio/tree/main/artifacts/thermostat/original">View original code</a>
+    <a class="btn" href="narratives/Software_Design_Narrative.docx">Download narrative (Word)</a>
+  </div>
+</section>
+
+<h2>What changed</h2>
+<div class="table-wrap"><table><caption style="padding:.75rem .75rem .25rem">Original artifact compared with the enhanced version</caption><thead><tr><th scope="col">Original</th><th scope="col">Enhanced</th></tr></thead><tbody>
+<tr><td>One 450 line file mixing hardware and logic</td><td>Core logic, hardware layer, and main loop in separate modules</td></tr>
+<tr><td>Pins and timings hard coded throughout</td><td>One configuration module</td></tr>
+<tr><td>No tests, needs the Pi to run at all</td><td>18 tests that run on any computer</td></tr>
+<tr><td>On or off when the rounded temperature crosses the setpoint</td><td>PID demand with separate start and stop thresholds</td></tr>
+<tr><td>One fixed setpoint, lost on restart</td><td>Four period daily schedule with temporary hold, saved to disk</td></tr>
+<tr><td>Setpoint unbounded</td><td>55 to 85 F with a 2 degree heat and cool deadband</td></tr>
+<tr><td>Sensor failure ignored</td><td>Filtered readings, fault latch, equipment off</td></tr>
+<tr><td>Equipment could restart immediately</td><td>Minimum on and off times</td></tr>
+<tr><td>No fan control</td><td>Fan output while heat or cool runs</td></tr>
+<tr><td>A hang leaves outputs in their last state</td><td>Watchdog turns outputs off and stops the program</td></tr>
+<tr><td>Display thread, button callbacks, and a lock</td><td>Single loop, callbacks only queue events</td></tr>
+</tbody></table></div>
+<h2>Narrative</h2>
+<div class="narrative">
+<h3>Artifact Description</h3>
+<p>The artifact is the smart thermostat I built for CS 350, Emerging Systems Architecture and Technology, in 2026. The original was a single Python file that ran on a Raspberry Pi. It read the temperature from an AHT20 sensor over I2C, showed the date, time, and temperature on a 16x2 LCD, and used three buttons to cycle between off, heat, and cool and to raise or lower the setpoint. Red and blue LEDs showed whether heating or cooling was active, and the Pi sent a status line over UART every 30 seconds to simulate a cloud server. For this enhancement, I rebuilt it as a modular Python package on the same Raspberry Pi and circuit, with one added LED to represent the fan.</p>
+<h3>Justification for Inclusion</h3>
+<p>I selected this artifact because it was one of my favorite courses and because it sits where software meets hardware, which is the direction I want my career to go. It also had real room to grow. The original worked as a class prototype, but it would not hold up as a product. Pin numbers and timing values were scattered through the file, hardware access and control logic were mixed together, the setpoint had no limits, a sensor failure was ignored, settings were lost on every restart, and the heater or air conditioner could switch on and off at the same temperature with nothing to protect the equipment. The enhanced version separates the program into three layers. A core package holds all of the decision making and imports no hardware libraries. A hardware layer wraps the sensor, LCD, LEDs, buttons, and serial port. A single main loop connects the two. The thermostat runs on the Raspberry Pi with the original CS 350 circuit, and keeping the logic separate from the hardware makes each part easier to change and check on its own. All pins and timing values now live in one configuration module. Several components showcase specific skills. A PID controller with anti-windup calculates heating or cooling demand, and separate start and stop thresholds keep the equipment from cycling around the setpoint. Minimum on and off times protect the equipment, and the fan runs whenever heating or cooling runs. A four-period daily schedule sets the target temperature, and the buttons create a temporary hold that ends when the next period begins. Sensor readings pass through a filter that rejects impossible values and smooths noise before they reach the controller. Three failed readings in a row latch a sensor fault that shuts off all equipment. Settings are saved as JSON with a checksum and written atomically, so a power loss cannot leave a half-written file, and invalid data falls back to safe defaults. A watchdog turns off all equipment and stops the program if the main loop ever hangs, and stopping the program normally also turns every output off. The project also includes 18 automated tests that check the core logic before it goes onto the Pi.</p>
+<h3>Course Outcomes</h3>
+<p>In Module One, I planned this enhancement to support outcomes three, four, and five, and it meets all three. For outcome three, I designed and evaluated the control approach and managed its tradeoffs. The start and stop thresholds trade a small temperature swing for fewer equipment starts, and the minimum off time trades response speed for equipment life. The filter weighs responsiveness against noise rejection. For outcome four, I used well founded tools and practices, including a layered architecture, Python packaging, GPIO and I2C libraries on the Raspberry Pi, the unittest framework, atomic file writes, and a watchdog. For outcome five, I designed the thermostat to treat every input as untrusted. Button input is bounded to a safe range with a required gap between the heat and cool setpoints, saved settings are rejected if the checksum, version, or any value is wrong, and the system fails safe by turning off equipment whenever it cannot trust its sensor. A serial error is logged instead of crashing the program. My outcome coverage is unchanged, but my plan for reaching it has changed. The Module One plan called for porting the thermostat to C++ firmware on an ESP32, built with PlatformIO and tested in the Wokwi simulator. I chose to stay with Python on the Raspberry Pi because I already have the Pi and the original circuit, which lets me test real hardware instead of only in a simulator. Every planned feature carried over to the Pi version. The tools supporting outcome four shifted from PlatformIO and Wokwi to the Raspberry Pi hardware libraries and unittest.</p>
+<h3>Reflection</h3>
+<p>The biggest lesson was how much structure matters on hardware. In the original, the control logic was tangled with GPIO calls, so tracking down a problem meant pressing buttons and watching LEDs with no clear idea where the fault was. Separating the logic from the hardware gave every part one job and let me check the logic with automated tests before running it on the Pi. Those tests paid off right away. One integration test caught a bug where a button press during the first pass of the loop created a hold before the schedule knew the current period. The hold was tagged to the wrong period and cleared itself a second later. I would not have spotted that by watching the LCD. Fixing it meant updating the schedule before handling buttons on every pass. I also learned that PID control does not map directly onto equipment that can only be on or off. The PID output is a percentage, but a furnace cannot run at 40 percent. Adding separate start and stop thresholds, along with minimum run and off times, turned that demand into realistic behavior.</p>
+<p>The main challenge was the platform decision. Partway into the work, I weighed the value of a language port against the value of testing on hardware I already own, and I decided real hardware mattered more. Replacing the original threads and lock with a single loop was another challenge. In the original, button callbacks changed state while a display thread read it, which required a lock. Now the callbacks only queue events, and the main loop makes every change, which removed the need for locking. Hardware testing on the Pi is my next step, and I will incorporate those results and your feedback before publishing the artifact in my ePortfolio.</p>
+</div>
+
+</div></main>
+<footer><div class="wrap">Charles Drew Givens | CS 499 Computer Science Capstone | Southern New Hampshire University | 2026</div></footer>
+</body>
+</html>

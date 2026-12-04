@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grazioso Salvare Rescue Ranking | Charles Drew Givens ePortfolio</title>
+<meta name="description" content="Computer science capstone ePortfolio of Charles Drew Givens: software design, algorithms, and databases enhancements.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="index.html">Charles Drew Givens</a>
+    <nav aria-label="Main"><ul>
+<li><a href="index.html">Home</a></li>
+<li><a href="software-design.html">Software Design</a></li>
+<li><a href="algorithms.html" aria-current="page">Algorithms</a></li>
+<li><a href="databases.html">Databases</a></li>
+    </ul></nav>
+  </div>
+</header>
+<main id="main"><div class="wrap">
+
+<section class="hero">
+  <p class="eyebrow">Algorithms and Data Structures</p>
+  <h1>Grazioso Salvare Rescue Ranking</h1>
+  <p class="lede">The CS 340 animal rescue dashboard, upgraded from all or nothing filters to a ranked list of the best rescue candidates near a trainer.</p>
+  <ul class="meta"><li>CS 340</li><li>Python</li><li>Dash</li><li>MongoDB</li><li>10 tests</li><li>Outcomes 1, 3, 4</li></ul>
+  <div class="buttons">
+    <a class="btn primary" href="https://github.com/CharlesG-SNHU/ePortfolio/tree/main/artifacts/grazioso-algorithms/enhanced">View enhanced code</a>
+    <a class="btn" href="https://github.com/CharlesG-SNHU/ePortfolio/tree/main/artifacts/grazioso-algorithms/original">View original code</a>
+    <a class="btn" href="narratives/Algorithms_Narrative.docx">Download narrative (Word)</a>
+  </div>
+</section>
+
+<h2>What changed</h2>
+<div class="table-wrap"><table><caption style="padding:.75rem .75rem .25rem">Original artifact compared with the enhanced version</caption><thead><tr><th scope="col">Original</th><th scope="col">Enhanced</th></tr></thead><tbody>
+<tr><td>A dog matched every condition or disappeared</td><td>Weighted score from 0 to 100 for breed, age fit, sex, and distance</td></tr>
+<tr><td>Results in database order</td><td>Ranked results with rank, score, and distance columns</td></tr>
+<tr><td>Full result set sorted or not sorted at all</td><td>Min heap keeps the top N in O(m log N) time</td></tr>
+<tr><td>Breed lists inside query documents</td><td>Breed sets per rescue profile for constant time lookups</td></tr>
+<tr><td>Every search hit the database</td><td>LRU cache returns repeat searches</td></tr>
+<tr><td>Map markers read columns by position</td><td>Map markers read columns by name</td></tr>
+<tr><td>No tests</td><td>10 unit tests</td></tr>
+</tbody></table></div>
+<h2>Narrative</h2>
+<div class="narrative">
+<h3>Artifact Description</h3>
+<p>The artifact is the Grazioso Salvare Animal Rescue Dashboard, which I built in CS 340 Client/Server Development completed in March of 2026. It is a Python and Dash web dashboard backed by a MongoDB database of Austin Animal Center outcomes. A separate CRUD module, animal_shelter.py, handles the database work. The dashboard lets Grazioso Salvare staff pick a rescue type (water, mountain or wilderness, disaster or individual tracking) and then view matching dogs in a table, a breed chart, and a map.</p>
+<h3>Justification for Inclusion</h3>
+<p>I chose this artifact because its core problem is a ranking problem that the original version never solved. In CS 340, each rescue type was a fixed MongoDB filter. A dog either matched every breed, sex, and age condition or it disappeared from the results. A dog that missed by one condition, such as a Newfoundland mix that fits every other water rescue requirement, was hidden just like a dog that failed them all. The results came back in database order with no sense of which dog was the best fit or which was closest to the trainer. That made it a strong candidate to show what algorithms and data structures add to a working application.</p>
+<p>The enhancement adds a new module, rescue_ranking.py, that changes how the dashboard picks dogs. First, each rescue type’s requirements are stored in one place, with the preferred breeds kept in a set, so each breed check is fast. Second, every dog gets a score from 0 to 100 based on how well its breed, age, and sex fit the rescue type and how close it is to a location the user enters. A mixed breed dog that includes a preferred breed gets partial credit instead of being dropped. Third, the dashboard keeps only the top scoring dogs using a min heap, a data structure that always knows which dog in the current top list is the weakest. A new dog only has to beat that one dog to make the list, which is faster than sorting every dog in the database. Fourth, recent results are saved in a small cache, so running the same search again does not have to query the database. On the dashboard, the table now shows each dog’s rank, score, and distance, and the map shows the top dogs around the search location. I also added ten automated tests to confirm the ranking works.</p>
+<h3>Course Outcomes</h3>
+<p>In Module One, I planned this enhancement to cover outcomes 1, 3, and 4, and I met all three. Outcome 3 is the center of the work. I designed the scoring and selection algorithm, and I weighed the tradeoffs directly: a heap against a full sort, a cache against fresh data, and a widened candidate's query against a smaller result set. For outcome 4, I used well founded tools, including heapq, OrderedDict, frozen data classes, and the unittest framework, and the score column turns the algorithm into something staff can use. For outcome 1, the ranked list and visible score give trainers and managers a shared, explainable basis for choosing dogs, instead of a filtered list each person has to judge on their own. I also made some progress toward outcome 5. The ranker rejects unknown rescue types and out of range coordinates, and the dashboard reports those errors instead of crashing. My outcome plan has not changed. The hardcoded database credentials and the full collection load at startup remain, and I will address them in the database enhancement in Milestone Four.</p>
+<h3>Reflection on the Enhancement Process</h3>
+<p>The biggest lesson was that choosing the right data structure starts with knowing what question the user is asking. Staff do not need every dog sorted. They need the best few. Once I framed it that way, a bounded min heap was a clear fit, and I understood why a min heap, not a max heap, is the right tool for keeping the largest values. I tested this by confirming that the heap returns the same top results as a full sort of the same data.</p>
+<p>I ran into several challenges. The first was ties. Python compares tuples with one element at a time, so two dogs with equal scores would make the heap try to compare the dog dictionaries themselves and raise an error. Adding the record index as a tiebreaker fixed it and also made ties stable. The second was the data itself. Breed values in this dataset include mixes and crosses such as a slash between two breeds, so exact matching alone would have missed good candidates. I added partial credit for those cases. The third was caching. A cache is only useful if it returns correct data, so I rounded the search location to about one kilometer to make cache hits likely, limited the cache size, and added a clear_cache method to call after any change to the database. Finally, choosing the weights was a design judgment rather than a calculation. I kept breed as the heaviest factor because it matches Grazioso Salvare's training requirements, and I kept the weights in one place so they are easy to adjust after feedback.</p>
+</div>
+
+</div></main>
+<footer><div class="wrap">Charles Drew Givens | CS 499 Computer Science Capstone | Southern New Hampshire University | 2026</div></footer>
+</body>
+</html>

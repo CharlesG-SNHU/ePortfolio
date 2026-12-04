@@ -1,0 +1,6 @@
+# Raspberry Pi hardware libraries (not needed for --simulate or the tests)
+adafruit-blinka
+adafruit-circuitpython-ahtx0
+adafruit-circuitpython-charlcd
+gpiozero
+pyserial
