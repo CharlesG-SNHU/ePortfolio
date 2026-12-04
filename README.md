@@ -12,4 +12,4 @@ This repository holds my Southern New Hampshire University capstone ePortfolio. 
 
 Narratives are in [`narratives`](narratives). The site pages are `index.html`, `software-design.html`, `algorithms.html`, and `databases.html`.
 
-The original CS 340 notebook contains the course's default database password. Removing it is one of the database enhancements.
+
