@@ -1,4 +1,4 @@
-# Charles Drew Givens: CS 499 Computer Science Capstone ePortfolio
+# Charles Givens: CS 499 Computer Science Capstone ePortfolio
 
 Live site: https://charlesg-snhu.github.io/ePortfolio/
 
