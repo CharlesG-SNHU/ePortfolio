@@ -37,7 +37,7 @@ nav a[aria-current="page"] { color: #fff; border-bottom-color: #f0a020; }
 .wrap { max-width: var(--max); margin: 0 auto; padding: 0 1.25rem; }
 main { padding: 2.5rem 0 3rem; }
 
-.hero { position: relative; padding: 3.5rem 2rem 3rem; margin: -2.5rem calc(50% - 50vw) 2.5rem; padding-left: max(1.25rem, calc(50vw - var(--max) / 2 + 1.25rem)); padding-right: max(1.25rem, calc(50vw - var(--max) / 2 + 1.25rem)); background: linear-gradient(135deg, var(--navy) 0%, #1f4e79 100%); color: #fff; border-bottom: 4px solid var(--amber); }
+.hero { position: relative; padding: 3.5rem 2rem 3rem; margin: -2.5rem calc(50% - 50vw) 2.5rem; padding-left: max(1.25rem, calc(50vw - var(--max) / 2 + 1.25rem)); padding-right: max(1.25rem, calc(50vw - var(--max) / 2 + 1.25rem)); background: linear-gradient(100deg, rgba(20,33,61,.94) 0%, rgba(20,33,61,.82) 45%, rgba(20,33,61,.45) 100%), url("img/header.jpg") center 60% / cover no-repeat, var(--navy); color: #fff; border-bottom: 4px solid var(--amber); }
 .hero h1 { color: #fff; }
 .hero .eyebrow { color: var(--amber); }
 .hero p.lede { color: #d6e0ee; }
