@@ -5,6 +5,8 @@
   --bg: #f7f8fa;
   --card: #ffffff;
   --accent: #1f4e79;
+  --navy: #14213d;
+  --amber: #f0a020;
   --accent-soft: #e8eff7;
   --max: 960px;
 }
@@ -22,7 +24,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid #f0a020; outline-offs
 .skip:focus { left: 1rem; top: 1rem; background: #fff; padding: .5rem 1rem; z-index: 10; }
 
 header.site {
-  background: var(--ink);
+  background: var(--navy);
   color: #fff;
 }
 header.site .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1.5rem; padding: .9rem 1.25rem; }
@@ -35,16 +37,19 @@ nav a[aria-current="page"] { color: #fff; border-bottom-color: #f0a020; }
 .wrap { max-width: var(--max); margin: 0 auto; padding: 0 1.25rem; }
 main { padding: 2.5rem 0 3rem; }
 
-.hero { padding: 3rem 0 2rem; border-bottom: 1px solid var(--line); margin-bottom: 2rem; }
+.hero { position: relative; padding: 3.5rem 2rem 3rem; margin: -2.5rem calc(50% - 50vw) 2.5rem; padding-left: max(1.25rem, calc(50vw - var(--max) / 2 + 1.25rem)); padding-right: max(1.25rem, calc(50vw - var(--max) / 2 + 1.25rem)); background: linear-gradient(135deg, var(--navy) 0%, #1f4e79 100%); color: #fff; border-bottom: 4px solid var(--amber); }
+.hero h1 { color: #fff; }
+.hero .eyebrow { color: var(--amber); }
+.hero p.lede { color: #d6e0ee; }
 .hero h1 { font-size: 2.3rem; line-height: 1.2; margin: 0 0 .4rem; }
-.hero p.lede { font-size: 1.15rem; color: var(--muted); margin: 0; max-width: 42rem; }
+.hero p.lede { font-size: 1.15rem; margin: 0; max-width: 42rem; }
 .eyebrow { text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; font-weight: 700; color: var(--accent); margin: 0 0 .5rem; }
 
 h2 { font-size: 1.55rem; margin: 2.5rem 0 .75rem; }
 h3 { font-size: 1.15rem; margin: 1.75rem 0 .4rem; }
 
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1.25rem 1.25rem 1rem; display: flex; flex-direction: column; }
+.card { background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--amber); border-radius: 10px; padding: 1.25rem 1.25rem 1rem; display: flex; flex-direction: column; }
 .card h3 { margin-top: 0; }
 .card p { margin: 0 0 .75rem; color: var(--muted); font-size: .97rem; }
 .card .go { margin-top: auto; font-weight: 600; }
@@ -80,3 +85,11 @@ footer { border-top: 1px solid var(--line); color: var(--muted); font-size: .88r
 .flowchart img { width: 100%; max-width: 520px; height: auto; }
 .flowchart.wide img { max-width: 760px; }
 .flowchart figcaption { margin-top: .5rem; font-size: .9rem; color: var(--muted, #555); }
+
+body { overflow-x: hidden; }
+h2 { border-left: 4px solid var(--amber); padding-left: .6rem; }
+.hero .btn { color: #fff; border-color: rgba(255,255,255,.55); }
+.hero .btn.primary { background: var(--amber); border-color: var(--amber); color: var(--navy); }
+.hero .btn:hover { background: rgba(255,255,255,.1); }
+.hero .btn.primary:hover { background: #f5b23d; }
+.panel > h3:first-child { margin-top: 0; }
